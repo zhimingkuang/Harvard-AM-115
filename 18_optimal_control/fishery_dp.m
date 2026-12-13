@@ -1,9 +1,11 @@
+%include the path to the dynamical programming library
+clear all
+cepath='./CompEcon-master/';
+path([cepath 'CEtools;' cepath 'CEdemos'],path);
+
 % Fishery Model
   fprintf('\nSOLVING THE FISHERY PROBLEM\n')
-%include the path to the dynamical programming library
-  cepath='./CompEcon-master4students/';
-  path([cepath 'CEtools;' cepath 'CEdemos'],path);
-% close all  
+ % close all  
   
 % ENTER MODEL PARAMETERS
   valueFishInLake =  0.75;                  % Value of fish in the lake
@@ -14,7 +16,7 @@
   dt =  1/5;                                % time step size     
 
 % CONSTRUCT ACTION SPACE
-  u = [0:2:10]';                            % A discrete set of controls or actions   
+  u = [0:0.5:10]';                            % A discrete set of controls or actions   
 
 % PACK MODEL STRUCTURE
   clear model
@@ -24,7 +26,9 @@
   model.params = {dt valueFishInLake valueFishCaught R K};                  % other parameters
   model.horizon = T;
 % DEFINE APPROXIMATION SPACE
-  n      = 5000;                            % degree of approximation
+  n      = 20000;                            % degree of approximation of the state space
+                                            %fewer points (say 15000) lead
+                                            %to zig-zag behavior
   fspace = fundefn('lin',n,0,K);            % function space
   snodes = funnode(fspace);                 % state collocaton nodes
 % INITIALIZE POLICY, VALUE, PRICE FUNCTIONS
@@ -34,6 +38,7 @@
 % s is fish stock 
 % J is the optimal reward of the different fish stocks at different times
 % u is the optimal harvesting rate
+% we will not use c here. 
   [c,s,J,u] = dpsolve(model,fspace,snodes,vterm);
 
 % Run the model forward with an initial condition
@@ -50,19 +55,23 @@
   title('Value Function');
   xlabel('Time');
   ylabel('Fish population');
-
+  set(gca,'FontSize',15)
+  
   figure(2);
 % PLOT state trajectory
   subplot(2,1,1)
   plot(time,spath,'-o');
   title('state trajectory');
   ylabel('Fish population');
+  set(gca,'FontSize',15)
+  
 % PLOT control trajectory
   subplot(2,1,2)
   plot((time(1:end-1)+time(2:end))/2,xpath,'-o');
   title('control trajectory');
   xlabel('Time');
   ylabel('Harvesting rate');
+  set(gca,'FontSize',15)
    
 % PLOT SHADOW PRICE FUNCTION
   %how much extra value is there with an extra unit of fish at time t
@@ -72,4 +81,5 @@
   title('Shadow Price Function (Marginal Value)');
   xlabel('Time');
   ylabel('Fish population');
- 
+  set(gca,'FontSize',15)
+  

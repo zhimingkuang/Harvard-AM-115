@@ -1,18 +1,18 @@
 % EPIDEMICS Model
   fprintf('\nSOLVING THE EPIDEMICS PROBLEM WITH DYNAMIC PROGRAMMING\n')
-%include the path to the dynamical programming library
-  cepath='./CompEcon-master4students/';
-  path([cepath 'CEtools;' cepath 'CEdemos'],path);
   clear all  
   
 % ENTER MODEL PARAMETERS
-  a  =  2*log(2);                          % spread rate without social distancing
+  a  =  4*log(2);                          % spread rate without social distancing
   b  =  log(2);                            % recover rate
   N  =  1;                                 % Total population
   dt =  0.5;                               % time step size     
   T  =  100;                               % The number of time steps to model. Set it
                                            % based on when you think a vaccine/treatment
                                            % will be available (in T*dt weeks)
+  Iupdate = 'exact';                       % how a time step is taken: 'euler' (explicit
+                                           % Euler) or 'exact' (exponential growth of I
+                                           % over the step); see epidemics_fun.m
 % DEFINE THE RANGES AND GRIDS FOR THE STATE VARIABLES
   %The spacing between grid points here affects the solution accuracy
   %so it's useful to adjust the numbers of grid points and limits of the feasibility
@@ -24,8 +24,8 @@
   Smax = 1;                             % maximum susceptible population
   SN   = 100;                           % number of points for susceptible population
   Imin = 0.;                            % minimum infected population
-  Imax = 1;                             % maximum infected population
-  IN   = 1000;                          % number of points for infected population                           
+  Imax = 0.02;                             % maximum infected population
+  IN   = 10000;                          % number of points for infected population                           
 % CONSTRUCT ACTION SPACE
   u = [0:0.25:1]';                         % A discrete set of controls or actions   
 
@@ -35,7 +35,7 @@
   model.discount = 1;                      % discount factor (set to 1, i.e. no discount).
   model.actions = u;                       % model actions 
   model.discretestates = [1 2];                         % index of discrete states    
-  model.params = {dt a b N Smin Smax Imin Imax};               % other parameters
+  model.params = {dt a b N Smin Smax Imin Imax Iupdate};       % other parameters
   model.horizon = T;
 % DEFINE APPROXIMATION SPACE
   S_space=Smin+(Smax-Smin)*(0:SN)'/SN;         %discretize the first state variable (susceptible population)
@@ -72,9 +72,11 @@
   plot(time,squeeze(xpath(1,1,:)),'-o');
   title('Susceptible population');
   ylabel('S');
+  set(gca,'FontSize',15)
   subplot(3,1,2)
   plot(time,squeeze(xpath(1,2,:)),'-o');
   ylabel('I');
+  set(gca,'FontSize',15)
   
   title('Infected population');
   subplot(3,1,3)
@@ -82,3 +84,5 @@
   title('Social distancing measure');
   ylabel('u');
   xlabel('Time (weeks)');
+  set(gca,'FontSize',15)
+  
